@@ -1,0 +1,382 @@
+<title>Je manipule avec soin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout : un geste par ecran, deux gros boutons au pouce, rien a taper. */
+:root{
+  --bg:#eef2f6; --card:#ffffff; --ink:#131c26; --ink-soft:#52657a; --line:#ccd7e2;
+  --eau:#0d6e9c; --eau-pale:#dceaf3;
+  --role:#7a4ea8; --role-pale:#ece2f5;
+  --oui:#0e7a52; --oui-pale:#dcf0e7;
+  --non:#ab2b2b; --non-pale:#f8e2e2;
+  --display:"Space Grotesk",Inter,system-ui,sans-serif;
+  --body:Inter,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101820; --card:#18232e; --ink:#e8eef4; --ink-soft:#9bb0c4; --line:#2c3d4d;
+    --eau:#5fb5de; --eau-pale:#1b2f3c;
+    --role:#c09ee6; --role-pale:#2a2136;
+    --oui:#5bc99a; --oui-pale:#143027;
+    --non:#f08a8a; --non-pale:#36191b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101820; --card:#18232e; --ink:#e8eef4; --ink-soft:#9bb0c4; --line:#2c3d4d;
+  --eau:#5fb5de; --eau-pale:#1b2f3c;
+  --role:#c09ee6; --role-pale:#2a2136;
+  --oui:#5bc99a; --oui-pale:#143027;
+  --non:#f08a8a; --non-pale:#36191b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);margin:0;line-height:1.45}
+.wrap{max-width:40rem;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:1.25rem 2.5rem}
+h1{font-family:var(--display);font-size:1.6rem;line-height:1.15;margin:0 0 .3rem;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.35rem;line-height:1.2;margin:0 0 .7rem;text-wrap:balance}
+h3{font-family:var(--display);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-soft);margin:0 0 .5rem}
+.sub{color:var(--ink-soft);font-size:.95rem;margin:0 0 1.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem;margin-bottom:1rem}
+.consigne{border-left:4px solid var(--eau);background:var(--eau-pale);border-radius:10px;
+  padding:.85rem 1rem;font-size:1rem;margin:0 0 1rem}
+.consigne strong{font-weight:600}
+ol.proto{margin:0;padding-left:1.3rem;font-size:.95rem;display:grid;gap:.3rem}
+ol.proto strong{font-weight:600}
+
+.topbar{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem;flex-wrap:wrap}
+.pill{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.32rem .65rem;border-radius:999px;background:var(--eau-pale);color:var(--eau)}
+.pill.role{background:var(--role-pale);color:var(--role)}
+.pill.duo{background:transparent;border:1px solid var(--line);color:var(--ink-soft);font-weight:600}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:1rem}
+.bar>span{display:block;height:100%;background:var(--eau);transition:width .2s ease}
+.bar.role>span{background:var(--role)}
+
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(3rem,1fr));gap:.45rem;margin:.5rem 0 1.2rem}
+.letters button{font-family:var(--display);font-size:1.25rem;font-weight:700;padding:.6rem 0;
+  border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.letters button[aria-pressed="true"]{background:var(--eau);border-color:var(--eau);color:#fff}
+.letters button:focus-visible,.big:focus-visible,.ghost:focus-visible{outline:3px solid var(--eau);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;font-size:1rem;padding:0}
+
+.num{font-family:var(--display);font-size:.8rem;font-weight:700;color:var(--ink-soft);letter-spacing:.06em}
+.q{font-size:1.45rem;font-weight:600;line-height:1.3;margin:.35rem 0 1rem;text-wrap:balance}
+.photo{border:2px dashed var(--line);border-radius:12px;background:var(--eau-pale);
+  min-height:8rem;display:flex;align-items:center;justify-content:center;
+  padding:1rem;margin-bottom:1.1rem;text-align:center}
+.photo img{border-radius:8px;display:block;max-width:100%}
+.photo em{color:var(--eau);font-size:.85rem;font-style:normal;font-weight:500}
+
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media (max-width:360px){.choix{grid-template-columns:1fr}}
+.big{font-family:var(--display);font-size:1.25rem;font-weight:700;padding:1.3rem .6rem;
+  border-radius:14px;border:2px solid;cursor:pointer;line-height:1.1}
+.big.oui{background:var(--oui-pale);border-color:var(--oui);color:var(--oui)}
+.big.non{background:var(--non-pale);border-color:var(--non);color:var(--non)}
+.big[disabled]{opacity:.45;cursor:not-allowed}
+.big:active{transform:translateY(1px)}
+.ghost{margin-top:1rem;background:transparent;border:1px solid var(--line);color:var(--ink-soft);
+  font-family:var(--body);font-size:.9rem;padding:.55rem .9rem;border-radius:9px;cursor:pointer}
+
+.score{font-family:var(--display);font-size:3.6rem;font-weight:700;line-height:1;color:var(--eau);
+  font-variant-numeric:tabular-nums;margin:.2rem 0}
+.score small{font-size:1.4rem;color:var(--ink-soft);font-weight:500}
+.detail{display:flex;gap:1.6rem;flex-wrap:wrap;margin:.6rem 0 0;font-size:.95rem}
+.detail b{font-family:var(--display);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.duoline{font-family:var(--display);font-size:1.1rem;margin:0 0 .4rem}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.25rem;font-weight:600;
+  background:var(--eau-pale);color:var(--eau);padding:.85rem .9rem;border-radius:10px;
+  margin-top:1rem;word-break:break-word;text-align:center;letter-spacing:.02em}
+.recap{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;gap:.4rem}
+.recap li{display:flex;gap:.6rem;align-items:flex-start;font-size:.93rem;
+  border-top:1px solid var(--line);padding-top:.4rem}
+.recap .mark{font-weight:700;flex:0 0 2.6rem;font-family:ui-monospace,monospace;font-size:.85rem}
+.recap .ok .mark{color:var(--oui)}
+.recap .ko{color:var(--non)}
+.recap .ko .mark{color:var(--non)}
+.note{color:var(--ink-soft);font-size:.88rem;margin-top:1rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+  <section id="ecran-depart">
+    <h1>Je manipule avec soin</h1>
+    <p class="sub">Tu observes ton camarade. À chaque étape tu réponds <strong>C'est bon</strong> ou <strong>Pas bon</strong>.</p>
+
+    <div class="card">
+      <h3>Consigne</h3>
+      <p class="consigne">Réaliser le protocole de mesure de la <strong>masse de 100 mL d'eau</strong>, à l'aide d'une éprouvette, d'un flacon vide et d'une balance. Utiliser pour cela le <strong>bouton tare</strong>.</p>
+      <h3>Protocole</h3>
+      <ol class="proto">
+        <li>Remplir l'éprouvette jusqu'au trait des <strong>100 mL</strong>.</li>
+        <li>Poser l'éprouvette sur la table, l'œil à la hauteur du trait, et lire le volume.</li>
+        <li>Poser le <strong>flacon vide</strong> sur la balance allumée.</li>
+        <li>Appuyer sur le bouton <strong>I-TARE</strong> : l'écran affiche <strong>0,0 g</strong>.</li>
+        <li>Verser toute l'eau de l'éprouvette dans le flacon.</li>
+        <li>Attendre que l'écran ne bouge plus, puis lire la masse.</li>
+        <li>Écrire la masse avec son unité, le <strong>g</strong>.</li>
+        <li>Ranger le poste : récipients vides et couchés, balance éteinte (bouton <strong>O</strong>), plateau et table secs, chiffon étalé.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>Barème sur 20</h3>
+      <div class="detail">
+        <span>Suivi du protocole <b>/10</b></span>
+        <span>Mon rôle d'élève <b>/10</b></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <fieldset>
+        <legend>Lettre de l'élève <strong>observé</strong></legend>
+        <div class="letters" id="lettres-evalue"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Ta lettre, l'<strong>observateur</strong></legend>
+        <div class="letters" id="lettres-obs"></div>
+      </fieldset>
+      <button class="big oui" id="go" style="width:100%" disabled>Commencer</button>
+    </div>
+  </section>
+
+  <section id="ecran-question" hidden>
+    <div class="topbar">
+      <span class="pill" id="bloc"></span>
+      <span class="pill duo" id="duo"></span>
+    </div>
+    <div class="bar" id="barre"><span id="jauge"></span></div>
+    <div class="card">
+      <div class="num" id="num"></div>
+      <p class="q" id="question"></p>
+      <div class="photo" id="photo" hidden></div>
+      <div class="choix">
+        <button class="big oui" id="btn-oui">C'est bon</button>
+        <button class="big non" id="btn-non">Pas bon</button>
+      </div>
+      <button class="ghost" id="retour">Revenir en arrière</button>
+    </div>
+  </section>
+
+  <section id="ecran-fin" hidden>
+    <h2>C'est fini, merci !</h2>
+    <div class="card">
+      <p class="duoline" id="duo-fin"></p>
+      <p class="score"><span id="total"></span><small> / 20</small></p>
+      <div class="detail">
+        <span>Protocole <b id="sp"></b></span>
+        <span>Rôle d'élève <b id="sr"></b></span>
+      </div>
+      <h3 style="margin-top:1.4rem">Code à donner au professeur</h3>
+      <div class="code" id="code"></div>
+      <button class="ghost" id="copier">Copier le code</button>
+      <p class="note">Lis ce code au professeur, ou montre-lui l'écran : il le recopie sur sa page d'évaluation.</p>
+    </div>
+    <div class="card">
+      <h3>Détail des 20 points</h3>
+      <ul class="recap" id="recap"></ul>
+      <button class="ghost" id="recommencer">Nouveau binôme</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+var ITEMS = [
+  {g:"P", n:1, q:"Il remplit l'éprouvette jusqu'au trait des 100 mL.",
+   p:"Photo 2 — l'éprouvette remplie, posée droite sur la table, au trait des 100 mL."},
+  {g:"P", n:2, q:"Il pose l'éprouvette sur la table avant de lire le volume.",
+   p:"Photo 3 — l'éprouvette droite sur la table, vue de face."},
+  {g:"P", n:3, q:"Il met son œil à la hauteur du trait pour lire le volume.",
+   p:"Photo 3 — l'œil à hauteur du trait des 100 mL, lecture du bas du ménisque."},
+  {g:"P", n:4, q:"Il pose le flacon vide sur la balance allumée.",
+   p:"Photo 4 — le flacon vide centré sur le plateau, l'écran affiche sa masse."},
+  {g:"P", n:5, q:"Il appuie sur le bouton I-TARE.",
+   p:"Photo 5 — le doigt sur le bouton vert I-TARE."},
+  {g:"P", n:6, q:"L'écran affiche bien 0,0 g avant de verser.",
+   p:"Photo 5 — l'écran à 0,0 g, le flacon toujours sur le plateau."},
+  {g:"P", n:7, q:"Il verse toute l'eau de l'éprouvette dans le flacon.",
+   p:"Photo 6 — l'éprouvette inclinée, le bec au-dessus du goulot."},
+  {g:"P", n:8, q:"Il attend que l'écran ne bouge plus avant de lire.",
+   p:"Photo 7 — l'écran stable, la masse lisible."},
+  {g:"P", n:9, q:"Il lit la masse affichée sur l'écran.",
+   p:"Photo 7 — l'écran de la balance avec la masse des 100 mL d'eau."},
+  {g:"P", n:10, q:"Il écrit la masse avec son unité : le g.", p:null},
+
+  {g:"R", n:1, q:"Il garde les mains posées pendant la consigne et touche le matériel au signal.", p:null},
+  {g:"R", n:2, q:"Il ne joue pas avec le matériel.", p:null},
+  {g:"R", n:3, q:"Il ne rigole pas, il reste concentré sur son travail.", p:null},
+  {g:"R", n:4, q:"Il n'en met pas partout : la table et le sol restent secs.", p:null},
+  {g:"R", n:5, q:"Il manipule sans cogner et sans rien casser.", p:null},
+  {g:"R", n:6, q:"Il appelle le professeur quand il a un doute.", p:null},
+  {g:"R", n:7, q:"À la fin, l'éprouvette et le flacon sont vides et couchés.",
+   p:"Photo 9 — le rangement attendu : récipients vides et couchés dans la barquette."},
+  {g:"R", n:8, q:"La balance est éteinte : il a appuyé sur le bouton O.",
+   p:"Photo 9 — l'écran de la balance éteint."},
+  {g:"R", n:9, q:"Le plateau de la balance et la table sont propres et secs.",
+   p:"Photo 9 — plateau sec, table sans gouttes. À comparer avec la photo 8, le poste sale."},
+  {g:"R", n:10, q:"Le chiffon est étalé pour sécher, pas en boule.",
+   p:"Photo 9 — le chiffon étalé à plat sous le matériel."}
+];
+
+var NOM_BLOC = {P:"Suivi du protocole", R:"Mon rôle d'élève"};
+var LETTRES = "ABCDEFGHIJKLMNOPQR".split("");
+var etat = {evalue:null, obs:null, i:0, rep:[]};
+
+function $(id){ return document.getElementById(id); }
+function sauver(){ try{ sessionStorage.setItem("grille", JSON.stringify(etat)); }catch(e){} }
+function relire(){
+  try{
+    var v = sessionStorage.getItem("grille");
+    if(v){ var o = JSON.parse(v); if(o && o.rep){ etat = o; } }
+  }catch(e){}
+}
+
+function construireLettres(cible, champ){
+  var box = $(cible);
+  LETTRES.forEach(function(L){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = L;
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){
+      etat[champ] = L;
+      Array.prototype.forEach.call(box.children, function(c){
+        c.setAttribute("aria-pressed", c === b ? "true" : "false");
+      });
+      $("go").disabled = !(etat.evalue && etat.obs);
+      sauver();
+    });
+    box.appendChild(b);
+  });
+}
+
+function montrer(quel){
+  $("ecran-depart").hidden = quel !== "depart";
+  $("ecran-question").hidden = quel !== "question";
+  $("ecran-fin").hidden = quel !== "fin";
+  window.scrollTo(0,0);
+}
+
+function duoTexte(){ return "Observé " + etat.evalue + " · Observateur " + etat.obs; }
+
+function afficher(){
+  if(etat.i >= ITEMS.length){ resultat(); return; }
+  var it = ITEMS[etat.i];
+  var estRole = it.g === "R";
+  var bloc = $("bloc");
+  bloc.textContent = NOM_BLOC[it.g];
+  bloc.className = estRole ? "pill role" : "pill";
+  $("barre").className = estRole ? "bar role" : "bar";
+  $("duo").textContent = duoTexte();
+  $("jauge").style.width = Math.round(etat.i / ITEMS.length * 100) + "%";
+  $("num").textContent = "POINT " + it.g + it.n + " · " + (etat.i + 1) + " SUR " + ITEMS.length;
+  $("question").textContent = it.q;
+  var ph = $("photo");
+  ph.textContent = "";
+  if(it.p){
+    var em = document.createElement("em");
+    em.textContent = it.p;
+    ph.appendChild(em);
+    ph.hidden = false;
+  } else {
+    ph.hidden = true;
+  }
+  $("retour").hidden = etat.i === 0;
+  montrer("question");
+}
+
+function repondre(ok){
+  etat.rep[etat.i] = ok;
+  etat.i++;
+  sauver();
+  afficher();
+}
+
+function resultat(){
+  var sp = 0, sr = 0, rates = [];
+  ITEMS.forEach(function(it,k){
+    if(etat.rep[k] === true){ if(it.g === "P"){ sp++; } else { sr++; } }
+    else { rates.push(it.g + it.n); }
+  });
+  var total = sp + sr;
+  $("duo-fin").textContent = duoTexte();
+  $("total").textContent = total;
+  $("sp").textContent = sp + "/10";
+  $("sr").textContent = sr + "/10";
+  $("code").textContent = etat.evalue + ">" + etat.obs + " " + total + "/20 "
+    + "P" + sp + " R" + sr + " ✗" + (rates.length ? rates.join(",") : "aucun");
+  var ul = $("recap");
+  ul.textContent = "";
+  ITEMS.forEach(function(it,k){
+    var li = document.createElement("li");
+    li.className = etat.rep[k] === true ? "ok" : "ko";
+    var m = document.createElement("span");
+    m.className = "mark";
+    m.textContent = (etat.rep[k] === true ? "✓ " : "✗ ") + it.g + it.n;
+    var t = document.createElement("span");
+    t.textContent = it.q;
+    li.appendChild(m); li.appendChild(t);
+    ul.appendChild(li);
+  });
+  montrer("fin");
+}
+
+construireLettres("lettres-evalue","evalue");
+construireLettres("lettres-obs","obs");
+
+$("go").addEventListener("click", function(){ etat.i = 0; etat.rep = []; sauver(); afficher(); });
+$("btn-oui").addEventListener("click", function(){ repondre(true); });
+$("btn-non").addEventListener("click", function(){ repondre(false); });
+$("retour").addEventListener("click", function(){
+  if(etat.i > 0){ etat.i--; etat.rep[etat.i] = undefined; sauver(); afficher(); }
+});
+$("recommencer").addEventListener("click", function(){
+  etat = {evalue:null, obs:null, i:0, rep:[]};
+  try{ sessionStorage.removeItem("grille"); }catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll(".letters button"), function(b){
+    b.setAttribute("aria-pressed","false");
+  });
+  $("go").disabled = true;
+  montrer("depart");
+});
+$("copier").addEventListener("click", function(){
+  var btn = $("copier");
+  function selectionner(){
+    try{
+      var r = document.createRange();
+      r.selectNodeContents($("code"));
+      var s = window.getSelection();
+      s.removeAllRanges(); s.addRange(r);
+      btn.textContent = "Sélectionné : copie-le";
+    }catch(e){ btn.textContent = "Recopie le code à la main"; }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText($("code").textContent).then(function(){
+      btn.textContent = "Copié";
+      setTimeout(function(){ btn.textContent = "Copier le code"; }, 1600);
+    }, selectionner);
+  } else { selectionner(); }
+});
+
+relire();
+if(etat.evalue && etat.obs && etat.rep.length){
+  Array.prototype.forEach.call($("lettres-evalue").children, function(c){
+    c.setAttribute("aria-pressed", c.textContent === etat.evalue ? "true" : "false");
+  });
+  Array.prototype.forEach.call($("lettres-obs").children, function(c){
+    c.setAttribute("aria-pressed", c.textContent === etat.obs ? "true" : "false");
+  });
+  $("go").disabled = false;
+  afficher();
+} else {
+  montrer("depart");
+}
+</script>
