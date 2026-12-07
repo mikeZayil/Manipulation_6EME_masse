@@ -284,21 +284,23 @@
 
     <div class="grille" id="grille">
       <div style="margin-top:18px">
-        <div class="crit"><input type="checkbox" class="pt" id="c1">
+        <div class="crit"><input type="checkbox" class="pt" id="c1" data-cle="tare">
           <label for="c1">Photo de la tare<small>Coupelle posée, écran lisible à 0,0 g, coupelle encore vide.</small></label></div>
-        <div class="crit"><input type="checkbox" class="pt" id="c2">
+        <div class="crit"><input type="checkbox" class="pt" id="c2" data-cle="pesee">
           <label for="c2">Pesée réussie<small>L'écran affiche la masse tirée pour cet élève, le sel est dans la coupelle.</small></label></div>
-        <div class="crit"><input type="checkbox" class="pt" id="c3">
+        <div class="crit"><input type="checkbox" class="pt" id="c3" data-cle="soin">
           <label for="c3">Soin<small>Aucun grain à côté : plateau, paillasse et coupelle propres.</small></label></div>
-        <div class="crit"><input type="checkbox" class="pt" id="c4">
+        <div class="crit"><input type="checkbox" class="pt" id="c4" data-cle="flacon">
           <label for="c4">Flacon fermé<small>Le flacon est refermé et visible sur la photo finale.</small></label></div>
-        <div class="crit"><input type="checkbox" class="pt" id="c5">
+        <div class="crit"><input type="checkbox" class="pt" id="c5" data-cle="protocole">
           <label for="c5">Suivi du protocole<small>Étapes dans l'ordre, tare avant le sel, prélèvement à la spatule.</small></label></div>
       </div>
       <p style="font-weight:700;margin:18px 0 0">Masse de l'élève en cours : <span id="cibleProf">—</span></p>
       <p style="font-size:15px;color:var(--gris);margin:2px 0 0">Le tirage est renouvelé à chaque élève. La masse demandée est inscrite dans le nom de la photo et dans la colonne « Masse demandée » du classeur.</p>
 
       <div class="score"><b id="note">0</b><span>/ 5 points<span id="qui"></span></span></div>
+      <button class="btn" id="noter" style="width:100%;margin-top:14px">Enregistrer la note dans le classeur</button>
+      <p class="etat attente" id="etatNote"></p>
       <div class="nav">
         <button class="btn sec" id="copier">Copier le résultat</button>
         <button class="btn sec" id="raz">Préparer l'élève suivant</button>
@@ -529,9 +531,39 @@
     note.textContent=n; return n;
   }
   Array.prototype.forEach.call(document.querySelectorAll(".pt"),function(c){
-    c.addEventListener("change",function(){ total(); copie.textContent=""; });
+    c.addEventListener("change",function(){ total(); copie.textContent="";
+      if(typeof etatNote!=="undefined" && etatNote) etatNote.textContent=""; });
   });
   tirer(); majQui(); majCible(); total();
+
+  var etatNote=document.getElementById("etatNote");
+  function disNote(t,c){ etatNote.textContent=t; etatNote.className="etat "+c; }
+
+  document.getElementById("noter").addEventListener("click",function(){
+    if(!choisie){ disNote("Choisis d'abord la lettre de l'élève.","mauvais"); return; }
+    if(!ENVOI){ disNote("L'envoi n'est pas configuré dans cette page.","mauvais"); return; }
+    var points={};
+    Array.prototype.forEach.call(document.querySelectorAll(".pt"),function(c){
+      points[c.getAttribute("data-cle")] = c.checked;
+    });
+    var v=cibleActuelle;
+    var corps=JSON.stringify({jeton:JETON,type:"note",lettre:choisie,
+                              cible:(v===null?"":v.toFixed(1)),points:points});
+    disNote("Envoi de la note…","attente");
+    fetch(ENVOI,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:corps})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j||!j.ok){ throw new Error(j&&j.erreur?j.erreur:"refus du serveur"); }
+        disNote("Note de l'élève "+choisie+" enregistrée : "+total()+"/5"
+                +(j.remplace?" (ligne mise à jour)":""),"bon");
+      })
+      .catch(function(){
+        return fetch(ENVOI,{method:"POST",mode:"no-cors",
+          headers:{"Content-Type":"text/plain;charset=utf-8"},body:corps})
+          .then(function(){ disNote("Note envoyée. Vérifie l'onglet Notes du classeur.","bon"); })
+          .catch(function(){ disNote("L'enregistrement a échoué. Réessaie.","mauvais"); });
+      });
+  });
 
   document.getElementById("copier").addEventListener("click",function(){
     var noms=["tare","pesée","soin","flacon fermé","protocole"], acquis=[];
