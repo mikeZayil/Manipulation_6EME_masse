@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peser une poudre — 6e</title>
+<style>
+  :root{
+    --bleu:#1f3864; --bleu-cl:#e8eef8; --bleu-mid:#36578f;
+    --ambre:#b8860b; --ambre-cl:#fff6dc;
+    --rouge:#b23b2e; --rouge-cl:#fdecea;
+    --vert:#1e6b3f; --vert-cl:#e6f3ea;
+    --encre:#182230; --gris:#5b6675; --ligne:#d7dde6; --fond:#f6f8fb;
+    --papier:#ffffff; --rayon:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--fond); color:var(--encre);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:18px; line-height:1.55; padding-bottom:64px;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+  header{background:var(--bleu);color:#fff;padding:22px 0 24px}
+  .kicker{font-size:14px;letter-spacing:.09em;text-transform:uppercase;opacity:.82;margin:0 0 4px}
+  h1{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{background:rgba(255,255,255,.16);border-radius:999px;padding:5px 13px;font-size:14.5px;font-weight:600}
+
+  section{background:var(--papier);border:1px solid var(--ligne);border-radius:var(--rayon);
+          padding:20px;margin:18px 0}
+  h2{font-size:20px;margin:0 0 12px;color:var(--bleu);display:flex;align-items:center;gap:10px}
+  h2 .num{background:var(--bleu);color:#fff;width:30px;height:30px;border-radius:50%;
+          display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+  p{margin:0 0 12px}
+  p:last-child{margin-bottom:0}
+
+  .lettres{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px;margin-top:6px}
+  .lettre{border:2px solid var(--ligne);background:#fff;border-radius:12px;padding:13px 0;
+          font-size:19px;font-weight:700;color:var(--bleu);cursor:pointer;font-family:inherit}
+  .lettre[aria-pressed="true"]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+
+  ul.check{list-style:none;padding:0;margin:0}
+  ul.check li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--ligne)}
+  ul.check li:first-child{border-top:0}
+  ul.check input{width:26px;height:26px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--bleu)}
+  ul.check label{flex:1}
+
+  .barre{height:8px;background:var(--bleu-cl);border-radius:999px;overflow:hidden;margin:4px 0 18px}
+  .barre span{display:block;height:100%;background:var(--bleu);width:0;transition:width .25s}
+  .etape{display:none}
+  .etape.on{display:block}
+  .etape .rang{font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:var(--gris);
+               font-weight:700;margin:0 0 6px}
+  .etape h3{font-size:21px;margin:0 0 10px;color:var(--bleu)}
+  .nav{display:flex;gap:10px;margin-top:18px}
+  button.btn{flex:1;border:0;border-radius:13px;padding:15px 16px;font-size:17px;font-weight:700;
+             font-family:inherit;cursor:pointer;background:var(--bleu);color:#fff}
+  button.btn.sec{background:#fff;color:var(--bleu);border:2px solid var(--bleu)}
+  button.btn:disabled{opacity:.4;cursor:default}
+
+  .note{border-left:5px solid var(--ambre);background:var(--ambre-cl);border-radius:0 12px 12px 0;
+        padding:13px 15px;margin:14px 0;font-size:16.5px}
+  .note.stop{border-left-color:var(--rouge);background:var(--rouge-cl)}
+  .note.ok{border-left-color:var(--vert);background:var(--vert-cl)}
+  .note b{display:block;margin-bottom:3px}
+
+  /* bloc photo */
+  .photo{border:2px dashed var(--bleu-mid);background:var(--bleu-cl);border-radius:14px;
+         padding:15px;margin:14px 0}
+  .photo .tag{display:inline-block;background:var(--bleu);color:#fff;border-radius:999px;
+              padding:4px 12px;font-size:13.5px;font-weight:700;letter-spacing:.05em;margin-bottom:8px}
+  .photo ul{margin:8px 0 12px;padding-left:20px}
+  .photo li{margin:4px 0}
+  .prise{display:block;background:var(--bleu);color:#fff;border-radius:13px;padding:15px;
+         text-align:center;font-weight:700;font-size:17px;cursor:pointer}
+  .prise input{display:none}
+  .apercu{display:none;margin-top:12px}
+  .apercu.on{display:block}
+  .apercu img{width:100%;max-height:260px;object-fit:contain;border-radius:11px;
+              background:#fff;border:1px solid var(--ligne)}
+  .etat{margin-top:10px;font-size:16px;font-weight:700;min-height:24px}
+  .etat.attente{color:var(--gris)}
+  .etat.bon{color:var(--vert)}
+  .etat.mauvais{color:var(--rouge)}
+  .refaire{margin-top:10px;width:100%;background:#fff;color:var(--bleu);
+           border:2px solid var(--bleu);border-radius:13px;padding:12px;font-weight:700;
+           font-family:inherit;font-size:16px;cursor:pointer;display:none}
+  .refaire.on{display:block}
+
+  .ecran{display:inline-flex;align-items:center;justify-content:center;background:#eef2f6;
+         border:2px solid var(--encre);border-radius:7px;padding:5px 15px;font-weight:700;
+         font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:19px;margin:0 2px}
+
+  .prof{background:#eef1f6;border:1px solid var(--ligne)}
+  .prof h2{color:var(--encre)}
+  input[type="password"]{font-family:inherit;font-size:18px;padding:13px 14px;
+    border:2px solid var(--ligne);border-radius:12px;width:100%;background:#fff;color:inherit}
+  .grille{display:none}
+  .grille.on{display:block}
+  .crit{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--ligne)}
+  .crit:first-of-type{border-top:0}
+  .crit input{width:26px;height:26px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--vert)}
+  .crit label{flex:1;font-size:17px}
+  .crit small{display:block;color:var(--gris);font-size:14.5px;margin-top:2px}
+  .score{display:flex;align-items:baseline;gap:10px;background:var(--bleu);color:#fff;
+         border-radius:13px;padding:15px 18px;margin-top:16px}
+  .score b{font-size:32px;line-height:1}
+  .copie{margin-top:12px;font-size:15px;color:var(--gris);min-height:20px;word-break:break-word}
+
+  /* masse a atteindre */
+  .cible{background:var(--bleu);color:#fff;border-radius:var(--rayon);padding:18px 20px;
+         margin:14px 0 0;text-align:center}
+  .cible .quoi{font-size:15px;letter-spacing:.07em;text-transform:uppercase;opacity:.85;margin:0 0 4px}
+  .cible .valeur{font-size:42px;font-weight:700;line-height:1.05;
+                 font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .cible .sous{font-size:15px;opacity:.85;margin:6px 0 0}
+  .cible.vide{background:var(--rouge-cl);color:var(--rouge);border:2px solid var(--rouge)}
+  .cible.vide .valeur{font-size:21px;font-family:inherit}
+
+  .tirage{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px}
+  .tirage th,.tirage td{border:1px solid var(--ligne);padding:7px 4px;text-align:center}
+  .tirage th{background:#dfe5ee;font-weight:700}
+  .tirage td{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  footer{text-align:center;color:var(--gris);font-size:14.5px;padding:10px 0 4px}
+  @media (max-width:420px){ h1{font-size:24px} body{font-size:17px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">Physique-Chimie · 6<sup>e</sup></p>
+    <h1>Peser une poudre : ta masse de sel</h1>
+    <p style="margin:0;opacity:.9">Un solide divisé ne se mesure pas avec une éprouvette : on vise une <b>masse</b>, pas un volume.</p>
+    <div class="meta">
+      <span class="pill">Activité notée sur 5</span>
+      <span class="pill">2 photos à envoyer</span>
+      <span class="pill">Chacun son passage, seul</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2><span class="num">1</span> Ma lettre</h2>
+    <p>Appuie sur la lettre inscrite sur ton étiquette. Sans elle, tes photos ne peuvent pas être envoyées.</p>
+    <div class="lettres" id="lettres"></div>
+    <div class="cible vide" id="cible">
+      <p class="quoi">Ma masse à peser</p>
+      <p class="valeur" id="cibleValeur">Choisis d'abord ta lettre</p>
+      <p class="sous" id="cibleSous"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> Mon matériel</h2>
+    <p>Coche quand tout est sur la paillasse. Tu ne commences pas avant.</p>
+    <ul class="check" id="materiel">
+      <li><input type="checkbox" id="m1"><label for="m1">La <b>balance</b>, posée bien à plat</label></li>
+      <li><input type="checkbox" id="m2"><label for="m2">La <b>coupelle</b> de pesée, vide et sèche</label></li>
+      <li><input type="checkbox" id="m3"><label for="m3">La <b>spatule</b></label></li>
+      <li><input type="checkbox" id="m4"><label for="m4">Le <b>flacon de sel</b>, <b>fermé</b></label></li>
+    </ul>
+    <div class="note stop">
+      <b>Règle du flacon</b>
+      Le flacon de sel reste fermé. On l'ouvre seulement au moment de prélever, et on le referme tout de suite après. Un flacon laissé ouvert sur la paillasse coûte des points.
+    </div>
+    <div class="note">
+      <b>Règle des photos</b>
+      Tu photographies la balance et la paillasse, rien d'autre. Pas de visage, pas de camarade dans le cadre.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> Le protocole</h2>
+    <div class="barre"><span id="jauge"></span></div>
+
+    <div class="etape on">
+      <p class="rang">Étape 1 sur 6</p>
+      <h3>J'allume la balance et je pose la coupelle</h3>
+      <p>J'allume la balance et j'attends que l'affichage se stabilise. Je pose la <b>coupelle vide</b> au milieu du plateau.</p>
+      <p>La balance affiche la masse de la coupelle, par exemple <span class="ecran">3,2 g</span>. Ce n'est pas ce que je cherche.</p>
+    </div>
+
+    <div class="etape">
+      <p class="rang">Étape 2 sur 6</p>
+      <h3>Je fais la tare</h3>
+      <p>Coupelle toujours posée, j'appuie sur <b>TARE</b>. L'affichage revient à <span class="ecran">0,0 g</span>.</p>
+      <p>La balance ne compte plus la coupelle : elle ne comptera que le sel que je vais ajouter.</p>
+
+      <div class="photo" data-type="tare">
+        <span class="tag">PHOTO 1</span>
+        <p style="margin:0 0 4px"><b>Je photographie la tare maintenant.</b></p>
+        <ul>
+          <li>la coupelle est posée sur la balance ;</li>
+          <li>l'écran affiche bien <b>0,0 g</b> et il est lisible ;</li>
+          <li>la coupelle est encore vide.</li>
+        </ul>
+        <label class="prise">Prendre la photo
+          <input type="file" accept="image/*" capture="environment">
+        </label>
+        <div class="apercu"><img alt="Aperçu de ma photo"></div>
+        <p class="etat attente"></p>
+        <button type="button" class="refaire">Reprendre la photo</button>
+      </div>
+    </div>
+
+    <div class="etape">
+      <p class="rang">Étape 3 sur 6</p>
+      <h3>Je prélève le sel à la spatule</h3>
+      <p>J'ouvre le flacon. Je prélève le sel <b>à la spatule</b>, par petites quantités, en tenant la spatule <b>au-dessus de la coupelle</b>.</p>
+      <p>Je ne verse jamais directement depuis le flacon : je ne pourrais plus m'arrêter au bon moment.</p>
+      <div class="note">
+        <b>Petit à petit</b>
+        Je regarde l'affichage entre chaque spatule, et je ralentis en approchant de ma masse.
+      </div>
+    </div>
+
+    <div class="etape">
+      <p class="rang">Étape 4 sur 6</p>
+      <h3>Je referme le flacon</h3>
+      <p>Dès que je n'ai plus besoin de prélever, je <b>referme le flacon</b> et je le repose sur la paillasse.</p>
+      <p>Le flacon fermé devra être <b>visible sur ma photo finale</b>.</p>
+    </div>
+
+    <div class="etape">
+      <p class="rang">Étape 5 sur 6</p>
+      <h3>J'ajuste jusqu'à ma masse</h3>
+      <p>Il me manque du sel : j'en rajoute une petite pointe de spatule.</p>
+      <p>J'ai dépassé : j'en <b>retire</b> avec la spatule, au-dessus du flacon ou de la coupelle, jamais au-dessus de la paillasse.</p>
+      <p>Je m'arrête quand la balance affiche exactement <span class="ecran" data-cible>— g</span>.</p>
+      <p style="font-size:16px;color:var(--gris)">Cette masse est la tienne : ton voisin n'a pas la même.</p>
+
+      <div class="photo" data-type="pesee">
+        <span class="tag">PHOTO 2</span>
+        <p style="margin:0 0 4px"><b>Je photographie la pesée.</b></p>
+        <ul>
+          <li>l'écran affiche <b data-cible>— g</b> et il est lisible ;</li>
+          <li>on voit le sel dans la coupelle ;</li>
+          <li>le <b>flacon fermé</b> est visible sur la photo ;</li>
+          <li>il n'y a <b>aucun grain de sel</b> sur le plateau ni sur la paillasse.</li>
+        </ul>
+        <label class="prise">Prendre la photo
+          <input type="file" accept="image/*" capture="environment">
+        </label>
+        <div class="apercu"><img alt="Aperçu de ma photo"></div>
+        <p class="etat attente"></p>
+        <button type="button" class="refaire">Reprendre la photo</button>
+      </div>
+    </div>
+
+    <div class="etape">
+      <p class="rang">Étape 6 sur 6</p>
+      <h3>Je range</h3>
+      <p>Je vide la coupelle là où le professeur l'indique. J'essuie le plateau de la balance avec le chiffon, puis je l'<b>éteins</b>.</p>
+      <p>Le flacon est fermé, la spatule est propre, la paillasse n'a plus un seul grain de sel.</p>
+      <div class="note ok">
+        <b>Terminé</b>
+        Tes deux photos sont envoyées : la tare à 0,0 g, puis ta pesée. Tu peux appeler le professeur et laisser la place au suivant.
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn sec" id="prec" disabled>Étape précédente</button>
+      <button class="btn" id="suiv">Étape suivante</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> Mon envoi</h2>
+    <p id="bilan" style="font-weight:700">Aucune photo envoyée pour l'instant.</p>
+    <p style="font-size:16px;color:var(--gris);margin:0">Si une photo n'est pas partie, reviens à son étape et appuie sur « Reprendre la photo ».</p>
+  </section>
+
+  <section class="prof">
+    <h2>Espace enseignant</h2>
+    <p style="font-size:16px;color:var(--gris)">Code d'accès.</p>
+    <input type="password" id="code" inputmode="text" autocomplete="off" placeholder="Code">
+    <p id="msg" style="color:var(--rouge);font-size:15px;margin:8px 0 0;min-height:18px"></p>
+
+    <div class="grille" id="grille">
+      <div style="margin-top:18px">
+        <div class="crit"><input type="checkbox" class="pt" id="c1">
+          <label for="c1">Photo de la tare<small>Coupelle posée, écran lisible à 0,0 g, coupelle encore vide.</small></label></div>
+        <div class="crit"><input type="checkbox" class="pt" id="c2">
+          <label for="c2">Pesée réussie<small>L'écran affiche la masse tirée pour cet élève, le sel est dans la coupelle.</small></label></div>
+        <div class="crit"><input type="checkbox" class="pt" id="c3">
+          <label for="c3">Soin<small>Aucun grain à côté : plateau, paillasse et coupelle propres.</small></label></div>
+        <div class="crit"><input type="checkbox" class="pt" id="c4">
+          <label for="c4">Flacon fermé<small>Le flacon est refermé et visible sur la photo finale.</small></label></div>
+        <div class="crit"><input type="checkbox" class="pt" id="c5">
+          <label for="c5">Suivi du protocole<small>Étapes dans l'ordre, tare avant le sel, prélèvement à la spatule.</small></label></div>
+      </div>
+      <p style="font-weight:700;margin:18px 0 0">Masse de l'élève en cours : <span id="cibleProf">—</span></p>
+      <p style="font-size:15px;color:var(--gris);margin:2px 0 0">Le tirage est renouvelé à chaque élève. La masse demandée est inscrite dans le nom de la photo et dans la colonne « Masse demandée » du classeur.</p>
+
+      <div class="score"><b id="note">0</b><span>/ 5 points<span id="qui"></span></span></div>
+      <div class="nav">
+        <button class="btn sec" id="copier">Copier le résultat</button>
+        <button class="btn sec" id="raz">Préparer l'élève suivant</button>
+      </div>
+      <p class="copie" id="copie"></p>
+    </div>
+  </section>
+
+  <footer>Collège · Physique-Chimie 6<sup>e</sup> · Peser un solide divisé</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =======================================================================
+     À RENSEIGNER APRÈS LA PUBLICATION DU SCRIPT GOOGLE
+     ENVOI : l'adresse de l'application web Apps Script (se termine par /exec)
+     JETON : doit être identique à la variable JETON du script
+     Tant que ENVOI est vide, la page fonctionne mais n'envoie rien.
+     ======================================================================= */
+  var ENVOI = "https://script.google.com/macros/s/AKfycbyN3-ShqySPbGcj_kS84nKu_o9xK8kyHIm8b31oK1N1bwDwMgxJhzoDfW3EkoPf0Yo/exec";
+  var JETON = "sel56";
+
+  /* Masse à peser, tirée au hasard par le site.
+     Un nouveau tirage a lieu au chargement de la page et à chaque fois
+     qu'un élève choisit sa lettre : sur un iPad partagé, l'élève suivant
+     reçoit donc une masse neuve. */
+  var CIBLE_MIN = 1.0, CIBLE_MAX = 4.0, CIBLE_PAS = 0.1;
+  var LARGEUR_MAX = 1400;   // la photo est réduite à cette largeur avant envoi
+  var QUALITE = 0.82;
+
+  var save=function(k,v){try{localStorage.setItem(k,v);}catch(e){}};
+  var load=function(k){try{return localStorage.getItem(k);}catch(e){return null;}};
+
+  /* ---------- tirage de la masse ----------
+     Tirage au hasard, renouvelé à chaque chargement de la page et à
+     chaque changement de lettre. La masse n'est donc pas prévisible :
+     c'est la photo, et la ligne du classeur, qui gardent la trace de
+     ce qui a été demandé à l'élève. */
+  var LETTRES = "ABCDEFGHIJKLMNOPQR".split("");
+  var NB_VALEURS = Math.round((CIBLE_MAX - CIBLE_MIN) / CIBLE_PAS) + 1;
+  var cibleActuelle = null;
+
+  function tirer(){
+    var k = Math.floor(Math.random() * NB_VALEURS);
+    cibleActuelle = Math.round((CIBLE_MIN + k * CIBLE_PAS) * 10) / 10;
+    return cibleActuelle;
+  }
+
+  function ecrit(v){ return v.toFixed(1).replace(".", ",") + " g"; }
+
+  function majCible(){
+    var carte=document.getElementById("cible"),
+        valeur=document.getElementById("cibleValeur"),
+        sous=document.getElementById("cibleSous"),
+        v=choisie ? cibleActuelle : null;
+    if(v===null){
+      carte.className="cible vide";
+      valeur.textContent="Choisis d'abord ta lettre";
+      sous.textContent="";
+    }else{
+      carte.className="cible";
+      valeur.textContent=ecrit(v);
+      sous.textContent="élève "+choisie+" — tirée pour toi, note-la";
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cible]"),function(n){
+      n.textContent = v===null ? "— g" : ecrit(v);
+    });
+    var pf=document.getElementById("cibleProf");
+    if(pf) pf.textContent = v===null ? "—" : ecrit(v)+"  (élève "+choisie+")";
+  }
+
+  /* ---------- lettres A à R ---------- */
+  var boite=document.getElementById("lettres"), choisie="";
+  "ABCDEFGHIJKLMNOPQR".split("").forEach(function(L){
+    var b=document.createElement("button");
+    b.type="button"; b.className="lettre"; b.textContent=L;
+    b.setAttribute("aria-pressed", L===choisie ? "true":"false");
+    b.addEventListener("click",function(){
+      choisie = (choisie===L) ? "" : L;
+      if(choisie) tirer();          // masse neuve pour cet élève
+      save("poudre.lettre",choisie);
+      Array.prototype.forEach.call(boite.children,function(x){
+        x.setAttribute("aria-pressed", x.textContent===choisie ? "true":"false");
+      });
+      majQui(); majCible();
+    });
+    boite.appendChild(b);
+  });
+
+  /* ---------- cases matériel ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('ul.check input'),function(c){
+    if(load("poudre."+c.id)==="1") c.checked=true;
+    c.addEventListener("change",function(){ save("poudre."+c.id, c.checked?"1":"0"); });
+  });
+
+  /* ---------- étapes ---------- */
+  var etapes=document.querySelectorAll(".etape"), i=0,
+      prec=document.getElementById("prec"), suiv=document.getElementById("suiv"),
+      jauge=document.getElementById("jauge");
+  function montre(n){
+    i=Math.max(0,Math.min(etapes.length-1,n));
+    Array.prototype.forEach.call(etapes,function(e,k){ e.classList.toggle("on",k===i); });
+    prec.disabled = i===0;
+    suiv.disabled = i===etapes.length-1;
+    suiv.textContent = i===etapes.length-1 ? "Protocole terminé" : "Étape suivante";
+    jauge.style.width = ((i+1)/etapes.length*100)+"%";
+  }
+  function remonte(){
+    var y=jauge.getBoundingClientRect().top+window.pageYOffset-70;
+    try{ window.scrollTo({top:y,behavior:"smooth"}); }catch(e){ window.scrollTo(0,y); }
+  }
+  prec.addEventListener("click",function(){ montre(i-1); remonte(); });
+  suiv.addEventListener("click",function(){ montre(i+1); remonte(); });
+  montre(0);
+
+  /* ---------- photos ---------- */
+  var envoyees={tare:false,pesee:false};
+
+  function reduire(fichier){
+    return new Promise(function(resoudre,rejeter){
+      var lecteur=new FileReader();
+      lecteur.onerror=function(){ rejeter(new Error("lecture impossible")); };
+      lecteur.onload=function(){
+        var im=new Image();
+        im.onerror=function(){ rejeter(new Error("image illisible")); };
+        im.onload=function(){
+          var e=Math.min(1,LARGEUR_MAX/Math.max(im.width,im.height));
+          var c=document.createElement("canvas");
+          c.width=Math.round(im.width*e); c.height=Math.round(im.height*e);
+          c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+          resoudre(c.toDataURL("image/jpeg",QUALITE));
+        };
+        im.src=lecteur.result;
+      };
+      lecteur.readAsDataURL(fichier);
+    });
+  }
+
+  function envoyer(type,donnees){
+    if(!ENVOI){ return Promise.reject(new Error("hors-ligne")); }
+    var v=cibleActuelle;
+    var corps=JSON.stringify({jeton:JETON,lettre:choisie,type:type,
+                              cible:(v===null?"":v.toFixed(1)),image:donnees});
+    // Content-Type text/plain : évite la requête préalable CORS, qu'Apps Script ne gère pas.
+    return fetch(ENVOI,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:corps})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(!j||!j.ok){ throw new Error(j&&j.erreur?j.erreur:"refus du serveur"); } return j; })
+      .catch(function(err){
+        // Dernier recours : envoi opaque, sans confirmation possible.
+        return fetch(ENVOI,{method:"POST",mode:"no-cors",
+          headers:{"Content-Type":"text/plain;charset=utf-8"},body:corps})
+          .then(function(){ return {ok:true,aveugle:true}; })
+          .catch(function(){ throw err; });
+      });
+  }
+
+  function bilan(){
+    var b=document.getElementById("bilan"), n=(envoyees.tare?1:0)+(envoyees.pesee?1:0);
+    if(n===0){ b.textContent="Aucune photo envoyée pour l'instant."; b.style.color="var(--rouge)"; }
+    else if(n===1){ b.textContent="1 photo envoyée sur 2 : il manque "+(envoyees.tare?"la pesée":"la tare")+"."; b.style.color="var(--ambre)"; }
+    else { b.textContent="Les 2 photos sont envoyées. C'est bon pour toi."; b.style.color="var(--vert)"; }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".photo"),function(bloc){
+    var type=bloc.getAttribute("data-type"),
+        entree=bloc.querySelector("input[type=file]"),
+        apercu=bloc.querySelector(".apercu"),
+        image=bloc.querySelector("img"),
+        etat=bloc.querySelector(".etat"),
+        refaire=bloc.querySelector(".refaire"),
+        prise=bloc.querySelector(".prise");
+
+    function dis(texte,classe){ etat.textContent=texte; etat.className="etat "+classe; }
+
+    entree.addEventListener("change",function(){
+      var f=entree.files&&entree.files[0];
+      if(!f) return;
+      if(!choisie){ dis("Choisis d'abord ta lettre en haut de la page.","mauvais"); entree.value=""; return; }
+      dis("Préparation de la photo…","attente");
+      reduire(f).then(function(donnees){
+        image.src=donnees; apercu.classList.add("on");
+        prise.style.display="none"; refaire.classList.add("on");
+        dis("Envoi en cours…","attente");
+        return envoyer(type,donnees);
+      }).then(function(r){
+        envoyees[type]=true; bilan();
+        dis(r.aveugle ? "Photo envoyée." : "Photo envoyée et enregistrée.","bon");
+      }).catch(function(err){
+        envoyees[type]=false; bilan();
+        if(String(err.message)==="hors-ligne"){
+          dis("Photo prise, mais l'envoi n'est pas configuré. Montre-la au professeur.","mauvais");
+        } else {
+          dis("L'envoi a échoué. Appuie sur « Reprendre la photo ».","mauvais");
+        }
+      });
+      entree.value="";
+    });
+
+    refaire.addEventListener("click",function(){
+      apercu.classList.remove("on"); image.removeAttribute("src");
+      refaire.classList.remove("on"); prise.style.display="block";
+      envoyees[type]=false; bilan(); dis("","attente");
+      entree.click();
+    });
+  });
+  bilan();
+
+  /* ---------- espace enseignant ---------- */
+  var CODE="6EME";
+  var champ=document.getElementById("code"), msg=document.getElementById("msg"),
+      grille=document.getElementById("grille"), note=document.getElementById("note"),
+      qui=document.getElementById("qui"), copie=document.getElementById("copie");
+
+  champ.addEventListener("input",function(){
+    if(champ.value.trim().toUpperCase()===CODE){
+      grille.classList.add("on"); msg.textContent=""; champ.blur();
+    }else{
+      grille.classList.remove("on");
+      msg.textContent = champ.value.length>=4 ? "Code incorrect." : "";
+    }
+  });
+  function majQui(){ qui.textContent = choisie ? "  ·  élève " + choisie : ""; }
+  function total(){
+    var n=0;
+    Array.prototype.forEach.call(document.querySelectorAll(".pt"),function(c){ if(c.checked) n++; });
+    note.textContent=n; return n;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".pt"),function(c){
+    c.addEventListener("change",function(){ total(); copie.textContent=""; });
+  });
+  tirer(); majQui(); majCible(); total();
+
+  document.getElementById("copier").addEventListener("click",function(){
+    var noms=["tare","pesée","soin","flacon fermé","protocole"], acquis=[];
+    Array.prototype.forEach.call(document.querySelectorAll(".pt"),function(c,k){
+      acquis.push(noms[k]+" : "+(c.checked?"oui":"non"));
+    });
+    var v=cibleActuelle;
+    var txt=(choisie||"?")+" ; masse "+(v===null?"?":ecrit(v))+" ; "+total()+"/5 ; "+acquis.join(" ; ");
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ copie.textContent="Copié : "+txt; },
+        function(){ copie.textContent=txt; });
+    } else { copie.textContent=txt; }
+  });
+
+  /* Remet la page à zéro pour le passage suivant. */
+  document.getElementById("raz").addEventListener("click",function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".pt"),function(c){ c.checked=false; });
+    Array.prototype.forEach.call(document.querySelectorAll('ul.check input'),function(c){
+      c.checked=false; save("poudre."+c.id,"0");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".photo"),function(bloc){
+      bloc.querySelector(".apercu").classList.remove("on");
+      bloc.querySelector("img").removeAttribute("src");
+      bloc.querySelector(".refaire").classList.remove("on");
+      bloc.querySelector(".prise").style.display="block";
+      bloc.querySelector(".etat").textContent="";
+    });
+    envoyees={tare:false,pesee:false}; bilan();
+    choisie=""; cibleActuelle=null; save("poudre.lettre","");
+    Array.prototype.forEach.call(boite.children,function(x){ x.setAttribute("aria-pressed","false"); });
+    tirer(); majQui(); majCible(); total(); copie.textContent="";
+    montre(0);
+    champ.value=""; grille.classList.remove("on");
+    window.scrollTo(0,0);
+  });
+})();
+</script>
+</body>
+</html>
